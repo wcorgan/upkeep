@@ -286,7 +286,7 @@ function vToday(){const t=logicalToday(),rec=recommend(t),wo=weekOffStatus(),don
     <ul class="reasons">${rec.why.map(w=>`<li>${esc(w)}</li>`).join('')}${rec.behind?`<li>${plural(rec.remaining.length,'session')} remain and ${plural(rec.dLeft,'day')} are left. Two sessions in one day count: one cardio and one resistance.</li>`:''}</ul>
     ${inner}<div class="pair"><button class="btn pri" data-start="${rec.key}|full">Start</button><button class="btn" data-start="${rec.key}|short">Short</button></div>${musicCard(rec.key,isCalibration()&&sd.kind==='res')}</div>`}
   const reco=rec.type==='session'&&!S.session?rec.key:null;
-  const plate=k=>{const d=done[k];return`<button class="plate${d?' done':''}${reco===k?' reco':''}" data-pick="${k}"><span class="n">${esc(SESS[k].name)}</span><span class="s">${d?'Done '+DOW[dowOf(d)].slice(0,3):reco===k?'Recommended':SESS[k].kind==='res'?'Resistance':'Cardio'}</span></button>`};
+  const plate=k=>{const d=done[k];return`<button class="plate${d?' done':''}${reco===k?' reco':''}" data-pick="${k}"><span class="n">${esc(SESS[k].name)}</span><span class="s">${d?'Done '+DOW[dowOf(d)].slice(0,3):reco===k?'Today':SESS[k].kind==='res'?'Resistance':'Cardio'}</span></button>`};
   const four=last4(),ba=backupAge(),gap=reentryGap(),days=daysBetween(t,SET().targetDate);
   return`${top(DOW[dowOf(t)],null,`${fmtMD(t)} · ${weekLine()}`)}
   ${gap&&!S.session?`<div class="card"><p class="label">Returning</p><p class="p small">${plural(gap,'day')} since the last session. Loads for the next resistance session are set to 90%.</p></div>`:''}
