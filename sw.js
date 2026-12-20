@@ -1,5 +1,5 @@
 /* Upkeep service worker: works offline at the gym; picks up new deploys on the next open. */
-const CACHE = 'upkeep-v3';
+const CACHE = 'upkeep-v4';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

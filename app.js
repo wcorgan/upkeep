@@ -36,10 +36,10 @@ const DEF_MUSIC={legs:'rock',torso:'hiphop',sa:'80s',long:'personal',moderate:'p
 
 /* ───── storage ───── */
 const LK='upkeep.v3';
-const DEF=()=>({programStart:null,targetDate:'2027-07-17',location:'gym',pullupBar:false,smith:false,weekOffs:[],machineInc:{},notes:{},unavailable:{},music:Object.assign({},DEF_MUSIC),lastBackup:null,age:26,protein:160,dumbbell:{handle:3.15,plates:{'25':0,'10':4,'5':4,'2.5':4,'1.25':4}}});
+const DEF=()=>({programStart:null,targetDate:'2027-07-17',location:'gym',pullupBar:false,smith:false,weekOffs:[],machineInc:{},notes:{},unavailable:{},music:Object.assign({},DEF_MUSIC),lastBackup:null,age:26,protein:180,dumbbell:{handle:3.15,plates:{'25':0,'10':4,'5':4,'2.5':4,'1.25':4}}});
 const nextMonday=s=>dowOf(s)===1?s:addDays(mondayOf(s),7);
 function blank(){return{v:3,protein:{},settings:Object.assign(DEF(),{programStart:nextMonday(logicalToday())}),sessions:{},body:{},active:null}}
-function loadLocal(){try{const r=localStorage.getItem(LK);if(r){const d=JSON.parse(r);if(d&&d.v===3){d.settings=Object.assign(DEF(),d.settings);d.settings.music=Object.assign({},DEF_MUSIC,d.settings.music);d.sessions=d.sessions||{};d.body=d.body||{};d.protein=d.protein||{};return d}}}catch(e){}return blank()}
+function loadLocal(){try{const r=localStorage.getItem(LK);if(r){const d=JSON.parse(r);if(d&&d.v===3){d.settings=Object.assign(DEF(),d.settings);if(d.settings.protein===160)d.settings.protein=180;d.settings.music=Object.assign({},DEF_MUSIC,d.settings.music);d.sessions=d.sessions||{};d.body=d.body||{};d.protein=d.protein||{};return d}}}catch(e){}return blank()}
 const D=loadLocal();
 const SET=()=>D.settings;
 let storageOk=true;
@@ -109,7 +109,7 @@ function step(w,ex,dir){if(ex.eq==='dbAdj'){const L=adjSet(!!ex.single).loads;if
 function roundDown(w,ex){if(ex.eq==='dbAdj'){const L=adjSet(!!ex.single).loads.filter(x=>x<=w+.01);return L.length?L[L.length-1]:(adjSet(!!ex.single).loads[0]||0)}if(ex.eq==='plate'){const a=PLATES.filter(p=>p<=w+.01);return a[a.length-1]||0}const i=incFor(ex);return Math.max(0,r2(Math.floor(w/i+1e-9)*i))}
 const START={'t-goblet':35,'t-rdl':30,'t-bss':15,'t-hip-thrust':35,'t-calf':15,'t-calf-seat':25,'t-floor-press':30,'t-row':30,'t-bent-row':25,'t-floor-fly':15,'t-pullover':25,'t-crunch':15,'t-ohp':20,'t-lat-raise':10,'t-rear-delt':10,'t-close-press':20,'t-curl':15,'t-oh-ext':25,'t-hammer':15,'t-rev-curl':10,'t-wrist-curl':15,
   'g-leg-press':90,'g-hack-squat':45,'g-smith-squat':45,'g-db-rdl':30,'g-leg-ext':50,'g-calf-stand':70,'g-calf-lp':90,'g-leg-curl-seat':50,'g-leg-curl-lying':40,'g-calf-seat':45,'g-hip-thrust-m':70,'g-db-hip-thrust':35,'g-db-bss':15,'g-back-ext':10,'g-db-calf-single':15,
-  'g-incline-db':30,'g-incline-press-m':50,'g-lat-pd':80,'g-assist-pullup':90,'g-chest-press':60,'g-db-bench':30,'g-cs-row-m':60,'g-cable-row':70,'g-cable-fly-lh':10,'g-pec-deck':50,'g-straight-arm':25,'g-db-pullover':25,'g-cable-crunch':40,'g-ab-machine':50,
+  'g-incline-db':30,'g-incline-press-m':50,'g-lat-pd':80,'g-assist-pullup':90,'g-chest-press':60,'g-db-bench':30,'g-cs-row-m':60,'g-cable-row':70,'g-cable-fly-lh':10,'g-pec-deck':50,'g-straight-arm':25,'g-face-pull':25,'g-db-pullover':25,'g-cable-crunch':40,'g-ab-machine':50,
   'g-db-ohp':20,'g-shoulder-press-m':40,'g-cable-lat':5,'g-db-lat-raise':10,'g-rev-pecdeck':40,'g-db-reardelt':10,'g-assist-dip':80,'g-seated-dip':70,'g-assist-chin':90,'g-underhand-pd':70,'g-oh-cable-tri':25,'g-pushdown':30,'g-incline-curl':15,'g-preacher-m':30,'g-rev-cable-curl':20,'g-ez-rev-curl':30,'g-db-wrist-curl':15,'g-cable-wrist':20,'g-pallof-cable':15,
   'h-bss':15,'h-bb-rdl':75,'h-bb-hip-thrust':95,'h-sissy':0,'h-calf-single':15,'h-calf-seated':25,'h-db-bench':30,'h-cs-row':25,'h-incline-db':25,'h-bb-row':65,'h-db-fly':15,'h-pullover':20,'h-crunch':10,'h-db-ohp':20,'h-lat-raise':10,'h-rear-delt':10,'h-crush-press':20,'h-hammer':20,'h-skull':30,'h-ez-curl':40,'h-ez-rev-curl':30,'h-wrist-curl':15};
 const BANDS=['Heavy','Medium','Light','None'];
@@ -169,9 +169,9 @@ function bestOf(ex,rows){let b=null;rows.forEach(r=>r.sets.forEach(s=>{const w=N
 /* ───── recommendation ───── */
 function recommend(t){t=t||logicalToday();
   if(weekOffActive(t))return{type:'off'};
-  const mon=mondayOf(t),done=weekKeys(mon),doneN=Object.keys(done).length;
+  const mon=mondayOf(t),done=weekKeys(mon),doneN=countWeek(mon);
   const dLeft=daysBetween(t,addDays(mon,6))+1,todays=sessOn(t),yest=sessOn(addDays(t,-1));
-  const remaining=KEYS.filter(k=>!done[k]);
+  const remaining=activeKeys(mon).filter(k=>!done[k]);
   const behind=remaining.length>dLeft-(todays.length?1:0);
   if(!remaining.length)return{type:'met',doneN};
   if(todays.length&&!behind)return{type:'done',doneN,remaining,dLeft};
@@ -196,14 +196,21 @@ const sessionMinutes=s=>(s.entries||[]).reduce((n,e)=>n+(Number(e.min)||0),0);
 function workSets(s){let n=0;(s.lifts||[]).forEach(l=>(l.sets||[]).forEach(x=>{if(x.k==='w'&&String(x.reps||'')!=='')n++}));return n}
 function stats(){const arr=sessionsArr(),weeks={};arr.forEach(s=>{const m=mondayOf(s.date);(weeks[m]=weeks[m]||new Set()).add(s.key)});
   return{sessions:arr.length,res:arr.filter(s=>SESS[s.key].kind==='res').length,cardio:arr.filter(s=>SESS[s.key].kind==='cardio').length,
-    gym:arr.filter(s=>s.loc==='gym'||SESS[s.key].kind==='cardio').length,weeksFull:Object.values(weeks).filter(k=>KEYS.every(x=>k.has(x))).length,
+    gym:arr.filter(s=>s.loc==='gym'||SESS[s.key].kind==='cardio').length,weeksFull:Object.entries(weeks).filter(([m,k])=>activeKeys(m).every(x=>k.has(x))).length,
     prs:arr.reduce((n,s)=>n+(s.prs||[]).length,0),minutes:arr.reduce((n,s)=>n+sessionMinutes(s),0),sets:arr.reduce((n,s)=>n+workSets(s),0)}}
 function proteinWeek(t){let n=0;for(let i=0;i<7;i++)if(D.protein[addDays(t,-i)])n++;return n}
 function proteinCard(t){const on=!!D.protein[t],n=proteinWeek(t);
   return`<div class="card"><div class="row" style="border:0;padding:0"><span><span style="font-weight:600">Protein: about ${SET().protein} g today</span><br><span class="tiny">Reached on ${n} of the last 7 days</span></span>
   <button class="chk${on?' on':''}" data-protein="${t}" aria-pressed="${on}" aria-label="Protein target reached today" style="flex:none"></button></div></div>`}
-function last4(){const mon=mondayOf(logicalToday());let done=0,target=0;for(let i=1;i<=4;i++){const m=addDays(mon,-7*i);if(m<mondayOf(progStart())||weekOffActive(m))continue;target+=WEEK_TARGET;done+=Math.min(WEEK_TARGET,Object.keys(weekKeys(m)).length)}return{done,target}}
-function bodyDue(){const w=calWeek(logicalToday());if(!w)return false;const from=addDays(progStart(),Math.floor((w-1)/4)*28);return!Object.values(D.body).some(b=>b.date>=from)}
+const RAMP_WEEKS=4,EARLY_IV_WEEKS=6;
+function activeKeys(mon){const w=trainingWeek(mon);return w>=1&&w<=RAMP_WEEKS?KEYS.filter(k=>k!=='hiit'):KEYS}
+const tgt=mon=>activeKeys(mon).length,tgtNow=()=>tgt(mondayOf(logicalToday()));
+function countWeek(mon,excl){const d=weekKeys(mon,excl);return activeKeys(mon).filter(k=>d[k]).length}
+const earlyIv=o=>!!(o&&o.hr)&&trainingWeek(logicalToday())<=EARLY_IV_WEEKS;
+const ivRounds=(o,size)=>size==='short'||earlyIv(o)?o.minR:o.maxR;
+function photosDue(){const w=calWeek(logicalToday());if(!w)return false;const from=addDays(progStart(),Math.floor((w-1)/4)*28);return!Object.values(D.body).some(b=>b.date>=from&&b.photos)}
+function last4(){const mon=mondayOf(logicalToday());let done=0,target=0;for(let i=1;i<=4;i++){const m=addDays(mon,-7*i);if(m<mondayOf(progStart())||weekOffActive(m))continue;target+=tgt(m);done+=countWeek(m)}return{done,target}}
+function bodyDue(){const w=calWeek(logicalToday());if(!w)return false;const from=addDays(progStart(),Math.floor((w-1)/2)*14);return!Object.values(D.body).some(b=>b.date>=from&&b.waist)||photosDue()}
 function backupAge(){const b=SET().lastBackup;if(!b)return null;return daysBetween(b,logicalToday())}
 
 /* ───── state ───── */
@@ -237,7 +244,7 @@ function build(key,size,loc){const t=logicalToday(),sd=SESS[key];
 function start(key,size){if(S.session)closeSession(false);S.session=build(key,size,SET().location);S.restEndsAt=null;S.restTotal=0;persist();unlockAudio();wake();go(()=>{S.tab='train';S.view='session';S.summary=null})}
 function closeSession(show){const s=S.session;if(!s)return;const mon=mondayOf(s.date),had=hasActivity(s);
   if(had){const rec=recordFrom(s);if(show)rec.endedAt=now();D.sessions[rec.id]=rec;
-    if(show)S.summary={rec,beforeN:Object.keys(weekKeys(mon,rec.id)).length,afterN:Object.keys(weekKeys(mon)).length,gap:(()=>{const a=sessionsArr().filter(x=>x.id!==rec.id&&x.date<=rec.date);return a.length?daysBetween(a[a.length-1].date,rec.date):null})()}}
+    if(show)S.summary={rec,beforeN:countWeek(mon,rec.id),afterN:countWeek(mon),tgt:tgt(mon),gap:(()=>{const a=sessionsArr().filter(x=>x.id!==rec.id&&x.date<=rec.date);return a.length?daysBetween(a[a.length-1].date,rec.date):null})()}}
   else delete D.sessions[s.id];
   S.session=null;S.discardArm=false;stopRest();releaseWake();persist();
   if(show)go(()=>{S.view=had?'summary':null;if(!had)S.tab='today'});else{S.view=null}}
@@ -314,15 +321,15 @@ function renderRest(){const slot=document.getElementById('restSlot'),left=restLe
   <button class="btn sm" data-rest-add="1">+30 s</button><button class="btn sm" data-rest-stop="1">${left===0?'Close':'Skip'}</button><i class="prog" id="restProg"></i></div></div>`}
 const top=(t,back,right)=>`<div class="top">${back?`<button class="back" data-back="1" aria-label="Back">${BACK}${esc(back)}</button>`:''}</div><h1 class="title">${esc(t)}</h1>${right?`<p class="kicker">${esc(right)}</p>`:'<div style="height:16px"></div>'}`;
 const seg=(name,val,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-${name}="${v}" class="${val===v?'on':''}" aria-pressed="${val===v}">${l}</button>`).join('')}</div>`;
-const weekBar=(n,anim)=>`<div class="week" aria-label="${n} of 6 sessions">${Array.from({length:6},(_,i)=>`<i class="${i<n?'on':''}"><b style="${anim&&i<n?`transition-delay:${i*70}ms`:''}"></b></i>`).join('')}</div>`;
+const weekBar=(n,anim,tot)=>{tot=tot||tgtNow();return`<div class="week" aria-label="${n} of ${tot} sessions">${Array.from({length:tot},(_,i)=>`<i class="${i<n?'on':''}"><b style="${anim&&i<n?`transition-delay:${i*70}ms`:''}"></b></i>`).join('')}</div>`};
 function musicFor(key,warm){const m=MOODS[SET().music[warm?'warm':key]]||MOODS.rock;return m}
 const musicCard=(key,warm)=>{const m=musicFor(key,warm);return`<a class="music" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="t"><b>Music</b>${esc(m.n)}</span><span class="go">Open in Spotify</span></a>`};
 function weekLine(){const t=logicalToday(),w=trainingWeek(t);if(!w)return`Program starts ${fmtLong(progStart())}`;return isCalibration()?'Training week 1 · Calibration week':`Training week ${w}`}
 
-function vToday(){const t=logicalToday(),rec=recommend(t),wo=weekOffStatus(),done=weekKeys(mondayOf(t)),doneN=Object.keys(done).length;let card='';
+function vToday(){const t=logicalToday(),rec=recommend(t),wo=weekOffStatus(),done=weekKeys(mondayOf(t)),doneN=countWeek(mondayOf(t)),T=tgtNow(),ramp=T<KEYS.length;let card='';
   if(S.session)card=`<div class="card accent"><p class="label acc">In progress</p><div class="name">${esc(SESS[S.session.key].name)}</div><p class="p small">Saved automatically as you log.</p><div class="pair"><button class="btn pri" data-go-session="1">Return to session</button><button class="btn" data-finish="1">Done</button></div></div>`;
   else if(rec.type==='off')card=`<div class="card"><p class="label">Week off</p><div class="name">Day ${wo.day} of 7</div><p class="p small">No structured training. Walking is allowed. Nothing counts as missed this week.</p></div>`;
-  else if(rec.type==='met')card=`<div class="card"><p class="label">This week</p><div class="name">Target met</div><p class="p small">6 of 6 sessions completed. Rest, or choose an extra session below.</p></div>`;
+  else if(rec.type==='met')card=`<div class="card"><p class="label">This week</p><div class="name">Target met</div><p class="p small">${T} of ${T} sessions completed. Rest, or choose an extra session below.</p></div>`;
   else if(rec.type==='done')card=`<div class="card"><p class="label">Today</p><div class="name">Session logged</div><p class="p small">${plural(rec.remaining.length,'session')} remain this week, with ${plural(rec.dLeft-1,'day')} left after today. Rest is recommended. A second session today also counts.</p></div>`;
   else{const sd=SESS[rec.key];let inner='';
     if(sd.kind==='res'){const loc=SET().location,first=listFor(rec.key,loc,'full')[0].ex,pl=planned(first),est=estimate(rec.key,loc,'full');
@@ -332,15 +339,15 @@ function vToday(){const t=logicalToday(),rec=recommend(t),wo=weekOffStatus(),don
     <ul class="reasons">${rec.why.map(w=>`<li>${esc(w)}</li>`).join('')}${rec.behind?`<li>${plural(rec.remaining.length,'session')} remain and ${plural(rec.dLeft,'day')} are left. Two sessions in one day count: one cardio and one resistance.</li>`:''}</ul>
     ${inner}<div class="pair"><button class="btn pri" data-start="${rec.key}|full">Start</button><button class="btn" data-start="${rec.key}|short">Short</button></div>${musicCard(rec.key,isCalibration()&&sd.kind==='res')}</div>`}
   const reco=rec.type==='session'&&!S.session?rec.key:null;
-  const plate=k=>{const d=done[k];return`<button class="plate${d?' done':''}${reco===k?' reco':''}" data-pick="${k}"><span class="n">${esc(SESS[k].name)}</span><span class="s">${d?'Done '+DOW[dowOf(d)].slice(0,3):reco===k?'Today':SESS[k].kind==='res'?'Resistance':'Cardio'}</span></button>`};
+  const plate=k=>{const d=done[k];return`<button class="plate${d?' done':''}${reco===k?' reco':''}" data-pick="${k}"><span class="n">${esc(SESS[k].name)}</span><span class="s">${d?'Done '+DOW[dowOf(d)].slice(0,3):reco===k?'Today':ramp&&k==='hiit'?'From week '+(RAMP_WEEKS+1):SESS[k].kind==='res'?'Resistance':'Cardio'}</span></button>`};
   const four=last4(),ba=backupAge(),gap=reentryGap(),days=daysBetween(t,SET().targetDate);
   return`${top(DOW[dowOf(t)],null,`${fmtMD(t)} · ${weekLine()}`)}
   ${gap&&!S.session?`<div class="card"><p class="label">Returning</p><p class="p small">${plural(gap,'day')} since the last session. Loads for the next resistance session are set to 90%.</p></div>`:''}
   ${card}
-  <div class="card"><div class="count"><span class="big num">${doneN} of 6</span><span class="small">sessions this week</span></div>${weekBar(doneN,true)}
+  <div class="card"><div class="count"><span class="big num">${doneN} of ${T}</span><span class="small">sessions this week</span></div>${weekBar(doneN,true)}${ramp?`<p class="tiny" style="margin-top:8px">Weeks 1–${RAMP_WEEKS}: 5 sessions. Intervals are added from week ${RAMP_WEEKS+1}.</p>`:''}
   <div class="plates">${RES_KEYS.map(plate).join('')}${['long','moderate','hiit'].map(plate).join('')}</div><p class="tiny" style="margin:10px 2px 0">Tap any session to choose it instead.</p></div>
   ${proteinCard(t)}
-  ${bodyDue()?`<div class="card"><p class="label">Monthly body check</p><p class="p small">Waist measurement and three photos. About 3 minutes.</p><button class="btn" data-body="1">Start body check</button></div>`:''}
+  ${bodyDue()?`<div class="card"><p class="label">Body check</p><p class="p small">${photosDue()?'Waist measurement and three photos. About 3 minutes.':'Waist measurement. About 1 minute.'}</p><button class="btn" data-body="1">Start body check</button></div>`:''}
   <div class="card tight"><div class="row"><span>Last 4 full weeks</span><span class="v num">${four.target?`${four.done} of ${four.target} sessions`:'—'}</span></div>
   <div class="row"><span>${esc(fmtYear(SET().targetDate))}</span><span class="v num">${days<0?'Date passed':plural(days,'day')}</span></div>
   ${wo.available&&!wo.active?`<div class="row"><span>Week off</span><span class="v">Available</span></div>`:''}
@@ -405,7 +412,7 @@ function vCardio(){const s=S.session,sd=SESS[s.key],st=ivState(),tot=sessionMinu
   <div class="card"><p class="p">${esc(sd.zone)}</p>${o&&o.hr?`<p class="p"><b>${esc(hrText())}</b></p>`:''}${sd.check?`<p class="p small">${esc(sd.check)}</p>`:''}${SET().location==='travel'&&sd.away?`<div class="row"><span>Away</span><span class="v">${esc(sd.away)}</span></div>`:''}<div class="row"><span>Plan</span><span class="v">${esc(sd.primary)}</span></div><div class="row"><span>Backup</span><span class="v">${esc(sd.backup)}</span></div>${sd.runClub?`<div class="row"><span>Run club</span><span class="v">${esc(sd.runClub)}</span></div>`:''}</div>
   ${musicCard(s.key)}
   ${sd.options?`<p class="section">Option</p><div class="card tight">${sd.options.map(x=>`<button class="row link" data-opt="${x.id}"><span><span style="font-weight:600">${esc(x.n)}</span><br><span class="tiny">${esc(x.d)}</span></span><span class="v">${s.option===x.id?'<span style="color:var(--acc)">Selected</span>':''}</span></button>`).join('')}</div>
-    ${o&&!o.minutesOnly?(()=>{const rounds=s.size==='short'?o.minR:o.maxR;return`<div class="card" style="text-align:center"><div class="timer" id="ivNum">${st?mmss(st.left):mmss(o.work)}</div><div class="name" style="font-size:22px" id="ivPh">${st?(st.done?'Complete':st.phase==='work'?'Work':'Easy'):'Ready'}</div><p class="small" id="ivRd">Round ${st?st.round:0} of ${rounds}</p>
+    ${o&&!o.minutesOnly?(()=>{const rounds=ivRounds(o,s.size);return`<div class="card" style="text-align:center"><div class="timer" id="ivNum">${st?mmss(st.left):mmss(o.work)}</div><div class="name" style="font-size:22px" id="ivPh">${st?(st.done?'Complete':st.phase==='work'?'Work':'Easy'):'Ready'}</div><p class="small" id="ivRd">Round ${st?st.round:0} of ${rounds}</p>
     ${s.iv&&s.iv.at?`<button class="btn" data-iv-stop="1">Stop and log the minutes done</button>`:`<button class="btn pri" data-iv-start="${o.id}">Start intervals</button>`}</div>`})():''}`:''}
   <p class="section">Entries</p><div class="card">${(s.entries||[]).length?s.entries.map((e,i)=>`<div class="row"><span>${esc(e.mod)}</span><span class="v num">${esc(e.min)} min${e.hr?' · '+esc(e.hr)+' bpm':''} <button class="btn sm quiet" style="display:inline-flex" data-del-entry="${i}">Remove</button></span></div>`).join(''):'<p class="p small" style="margin:0">No entries yet.</p>'}
   ${tot>0&&tot<sd.short?`<p class="p small">Remaining for Short: ${sd.short-tot} min.</p>`:''}
@@ -416,15 +423,15 @@ function vCardio(){const s=S.session,sd=SESS[s.key],st=ivState(),tot=sessionMinu
 function vSummary(){const m=S.summary,r=m.rec,sd=SESS[r.key],dur=Math.max(1,Math.round((r.endedAt-r.startedAt)/60000));
   const rows=[['Duration',`${dur} min`]];if(sd.kind==='res'){rows.push(['Work sets',String(workSets(r))]);rows.push(['Location',LOCNAME[r.loc]||'Gym'])}else rows.push(['Minutes logged',`${sessionMinutes(r)} min`]);rows.push(['Size',r.size==='short'?'Short (counts as completed)':'Full']);
   return`${top('Session saved',null,`${sd.name} · ${fmtLong(r.date)}`)}
-  <div class="card"><div class="count"><span class="big num">${m.afterN} of 6</span><span class="small">sessions this week</span></div>${weekBar(m.afterN,true)}
-  <p class="p small">${m.afterN===6?'Weekly target met.':m.afterN>m.beforeN?`${plural(6-m.afterN,'session')} remaining this week.`:'Extra session. The weekly count is unchanged.'}</p></div>
+  <div class="card"><div class="count"><span class="big num">${m.afterN} of ${m.tgt||6}</span><span class="small">sessions this week</span></div>${weekBar(m.afterN,true,m.tgt||6)}
+  <p class="p small">${m.afterN>=(m.tgt||6)?'Weekly target met.':m.afterN>m.beforeN?`${plural((m.tgt||6)-m.afterN,'session')} remaining this week.`:'Extra session. The weekly count is unchanged.'}</p></div>
   <div class="card tight">${rows.map(([a,b])=>`<div class="row"><span>${a}</span><span class="v num">${esc(b)}</span></div>`).join('')}${m.gap!=null&&m.gap>=7?`<div class="row"><span>Return</span><span class="v">First session in ${m.gap} days</span></div>`:''}</div>
   ${(r.prs||[]).length?`<p class="section">Personal records</p><div class="card tight">${r.prs.map(p=>`<div class="row"><span>${esc(p.text)}</span></div>`).join('')}</div>`:''}
   <button class="btn pri" data-summary-done="1">Done</button>`}
-function vBody(){const b=S.bodyDraft;return`${top('Body check','Train','Once a month, in the same conditions: morning, before eating.')}
+function vBody(){const b=S.bodyDraft;return`${top('Body check','Train','Waist every 2 weeks, photos every 4. Same conditions each time: morning, before eating.')}
   <div class="card"><div class="field" style="margin-top:0"><label for="bWaist">Waist at the navel, relaxed, tape level (inches)</label><input class="inp" id="bWaist" type="number" inputmode="decimal" value="${esc(b.waist||'')}"></div>
   <div class="field"><label for="bVo2">Cardio fitness (VO2 max), mL/kg/min</label><input class="inp" id="bVo2" type="number" inputmode="decimal" value="${esc(b.vo2||'')}"><p class="tiny">Health app → Heart → Cardio Fitness. The Apple Watch records it during outdoor walks, outdoor runs and hikes.</p></div></div>
-  <p class="section">Photos · same spot and light each month · kept in your Photos app</p><div class="card tight">${['Front','Side','Back'].map(p=>`<button class="row link" data-photo="${p}"><span>${p}</span><span class="v">${b[p]?'<span style="color:var(--done)">Taken</span>':'Tap when taken'}</span></button>`).join('')}</div>
+  <p class="section">Photos every 4 weeks · kept in your Photos app</p><p class="tiny" style="margin:-4px 4px 10px">Camera at chest height, 6–8 ft away, same spot and light. Stand relaxed.</p><div class="card tight">${['Front','Side','Back'].map(p=>`<button class="row link" data-photo="${p}"><span>${p}</span><span class="v">${b[p]?'<span style="color:var(--done)">Taken</span>':'Tap when taken'}</span></button>`).join('')}</div>
   <button class="btn pri" data-body-save="1">Save body check</button>${bodyList()}`}
 function bodyList(){const a=Object.values(D.body).sort((x,y)=>x.date<y.date?-1:1);if(!a.length)return'';
   const w=a.filter(x=>x.waist).map(x=>Number(x.waist)),v=a.filter(x=>x.vo2).map(x=>Number(x.vo2));
@@ -448,18 +455,18 @@ function spark(v){if(v.length<2)return'';const mn=Math.min(...v),mx=Math.max(...
   return`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/></svg>`}
 
 function vProgress(){const st=stats(),t=logicalToday(),startM=mondayOf(progStart()),endM=mondayOf(SET().targetDate),nW=Math.max(1,Math.floor(daysBetween(startM,endM)/7)+1);
-  const cells=[];for(let i=0;i<nW;i++){const m=addDays(startM,i*7),n=Math.min(6,Object.keys(weekKeys(m)).length),off=weekOffActive(m),last=i===nW-1;
-    cells.push(`<i class="${off?'off':''}${m===mondayOf(t)?' now':''}${last?' end':''}" title="${esc(fmtShort(m))}: ${n} of 6">${!off&&n?`<b style="height:${Math.round(n/6*100)}%;animation-delay:${Math.min(i,30)*20}ms"></b>`:''}</i>`)}
+  const cells=[];for(let i=0;i<nW;i++){const m=addDays(startM,i*7),T=tgt(m),n=Math.min(T,countWeek(m)),off=weekOffActive(m),last=i===nW-1;
+    cells.push(`<i class="${off?'off':''}${m===mondayOf(t)?' now':''}${last?' end':''}" title="${esc(fmtShort(m))}: ${n} of ${T}">${!off&&n?`<b style="height:${Math.round(n/T*100)}%;animation-delay:${Math.min(i,30)*20}ms"></b>`:''}</i>`)}
   const wk=Math.max(0,Math.min(nW,Math.floor(daysBetween(startM,mondayOf(t))/7)+1));
   const prs=sessionsArr().filter(s=>(s.prs||[]).length).slice(-8).reverse();
   const loc=S.exLoc||SET().location,loads=RES_KEYS.flatMap(k=>listFor(k,loc,'full').map(i=>i.ex)).map(ex=>({ex,v:historyRows(ex).map(h=>Math.max(...h.sets.map(s=>Number(s.wt)||0))).filter(x=>x>0)})).filter(x=>x.v.length>=2);
-  const mon=mondayOf(t),thisN=Object.keys(weekKeys(mon)).length;
+  const mon=mondayOf(t),thisN=countWeek(mon);
   return`${top('Progress',null,`Week ${wk||1} of ${nW} toward ${fmtYear(SET().targetDate)}`)}
-  <div class="card"><p class="label">This week</p><div class="count"><span class="big num">${thisN} of 6</span></div>${weekBar(thisN,true)}</div>
-  <div class="card"><p class="label">Every week to ${esc(fmtMD(SET().targetDate))}</p><div class="road" role="img" aria-label="One column per week. Fill shows sessions out of 6.">${cells.join('')}</div>
-  <div class="legend"><span>${esc(fmtShort(startM))}</span><span>${esc(fmtShort(SET().targetDate))}</span></div><p class="tiny" style="margin-top:8px">One column per week. The fill shows sessions out of 6. Hatched: week off. Outlined: this week.</p></div>
+  <div class="card"><p class="label">This week</p><div class="count"><span class="big num">${thisN} of ${tgt(mon)}</span></div>${weekBar(thisN,true)}</div>
+  <div class="card"><p class="label">Every week to ${esc(fmtMD(SET().targetDate))}</p><div class="road" role="img" aria-label="One column per week. Fill shows sessions out of the weekly target.">${cells.join('')}</div>
+  <div class="legend"><span>${esc(fmtShort(startM))}</span><span>${esc(fmtShort(SET().targetDate))}</span></div><p class="tiny" style="margin-top:8px">One column per week. The fill shows sessions out of that week’s target (5 in weeks 1–4, then 6). Hatched: week off. Outlined: this week.</p></div>
   <div class="card tight"><div class="row"><span>Protein target reached, last 28 days</span><span class="v num">${(()=>{let n=0;for(let i=0;i<28;i++)if(D.protein[addDays(t,-i)])n++;return n})()} of 28</span></div></div>
-  <p class="section">Totals</p><div class="card tight">${[['Sessions logged',st.sessions],['Resistance sessions',st.res],['Cardio sessions',st.cardio],['Weeks with 6 of 6',st.weeksFull],['Work sets',st.sets],['Cardio minutes',st.minutes],['Personal records',st.prs]].map(([a,b])=>`<div class="row"><span>${a}</span><span class="v num">${b}</span></div>`).join('')}</div>
+  <p class="section">Totals</p><div class="card tight">${[['Sessions logged',st.sessions],['Resistance sessions',st.res],['Cardio sessions',st.cardio],['Weeks with the target met',st.weeksFull],['Work sets',st.sets],['Cardio minutes',st.minutes],['Personal records',st.prs]].map(([a,b])=>`<div class="row"><span>${a}</span><span class="v num">${b}</span></div>`).join('')}</div>
   <p class="section">Personal records</p><div class="card tight">${prs.length?prs.map(s=>s.prs.map(p=>`<div class="row"><span>${esc(p.text)}</span><span class="v num">${esc(fmtShort(s.date))}</span></div>`).join('')).join(''):'<div class="row"><span class="small">Records start after the calibration week, from the second time an exercise is logged.</span></div>'}</div>
   <p class="section">Loads</p>${seg('exloc',loc,LOCS)}<div class="card">${loads.length?loads.map(x=>`<div style="margin:6px 0 14px"><div class="row" style="border:0;padding:0;min-height:0"><span style="font-size:15px">${esc(x.ex.name)}</span><span class="v num" style="font-size:15px">${lb(x.v[0])} → ${lb(x.v[x.v.length-1])} lb</span></div>${spark(x.v)}</div>`).join(''):'<p class="p small" style="margin:0">A line appears after two sessions of an exercise.</p>'}</div>
   ${bodyList()||`<p class="section">Waist</p><div class="card"><p class="p small" style="margin-top:0">No body checks yet.</p><button class="btn" data-body="1">Start body check</button></div>`}
@@ -481,7 +488,7 @@ function vPlan(){const wo=weekOffStatus(),st=SET(),ba=backupAge();
   <p class="section">Setup</p><div class="card"><div class="field" style="margin-top:0"><label for="setStart">Program start (a Monday)</label><input class="inp" id="setStart" type="date" value="${esc(st.programStart)}"></div>
   <div class="field"><label for="setTarget">Target date</label><input class="inp" id="setTarget" type="date" value="${esc(st.targetDate)}"></div><button class="btn" data-save-dates="1">Save</button>
   <div class="field"><label for="setAge">Age (sets heart-rate targets)</label><input class="inp" id="setAge" type="number" inputmode="numeric" value="${esc(st.age)}"></div>
-  <div class="field"><label for="setProtein">Daily protein target (g)</label><input class="inp" id="setProtein" type="number" inputmode="numeric" value="${esc(st.protein)}"><p class="tiny">About 0.8 g per pound of body weight.</p></div>
+  <div class="field"><label for="setProtein">Daily protein target (g)</label><input class="inp" id="setProtein" type="number" inputmode="numeric" value="${esc(st.protein)}"><p class="tiny">170–190 g is the starting range from your assessment. About 0.9 g per pound of body weight.</p></div>
   <div class="field"><label>Default location for resistance</label>${seg('loc',st.location,LOCS)}</div>
   <div class="field"><label>Smith machine with safeties</label>${seg('smith',st.smith?'1':'0',[['0','Off'],['1','On']])}<p class="tiny">While off, Smith machine variants never appear.</p></div>
   <div class="field"><label>Pull-up bar installed at home</label>${seg('pullup',st.pullupBar?'1':'0',[['0','No'],['1','Yes']])}<p class="tiny">While off, Home uses the chest-supported row, hammer curl and incline reverse crunch.</p></div></div>
@@ -528,7 +535,7 @@ document.addEventListener('click',e=>{const h=s=>e.target.closest(s);let el;unlo
   if(h('[data-add-entry]')){const s=S.session,m=(document.getElementById('eMin')||{}).value,hr=(document.getElementById('eHr')||{}).value;if(!s.draft.mod||!m){toast('Entry not added','Choose a modality and enter minutes.');return}
     s.entries.push({mod:s.draft.mod,min:String(m),hr:String(hr||'')});s.draft={mod:'',min:'',hr:''};persist();render();return}
   if((el=h('[data-del-entry]'))){S.session.entries.splice(+el.dataset.delEntry,1);persist();render();return}
-  if((el=h('[data-iv-start]'))){const o=SESS[S.session.key].options.find(x=>x.id===el.dataset.ivStart);S.session.iv={work:o.work,easy:o.easy,rounds:S.session.size==='short'?o.minR:o.maxR,at:now()};tick();wake();persist();render();return}
+  if((el=h('[data-iv-start]'))){const o=SESS[S.session.key].options.find(x=>x.id===el.dataset.ivStart);S.session.iv={work:o.work,easy:o.easy,rounds:ivRounds(o,S.session.size),at:now()};tick();wake();persist();render();return}
   if(h('[data-iv-stop]')){logIntervals();render();return}
   if(h('[data-body]')){go(()=>{S.tab='train';S.view='body';S.detail=null});return}
   if((el=h('[data-photo]'))){const p=el.dataset.photo;S.bodyDraft.waist=(document.getElementById('bWaist')||{}).value||S.bodyDraft.waist;S.bodyDraft.vo2=(document.getElementById('bVo2')||{}).value||S.bodyDraft.vo2;S.bodyDraft[p]=!S.bodyDraft[p];render();return}
@@ -577,7 +584,7 @@ function importFile(file){const r=new FileReader();r.onload=()=>{try{const p=JSO
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ───── test surface, boot ───── */
-window.UPK={D,S,EX,proteinWeek,adjSet,packList,autoClose,hrMax,listFor,recommend,decide,planned,estimate,stats,weekKeys,trainingWeek,weekOffStatus,reentryGap,bodyDue,render,start,finish,
+window.UPK={D,S,EX,activeKeys,tgt,countWeek,ivRounds,photosDue,proteinWeek,adjSet,packList,autoClose,hrMax,listFor,recommend,decide,planned,estimate,stats,weekKeys,trainingWeek,weekOffStatus,reentryGap,bodyDue,render,start,finish,
   setClock:f=>{CLOCK=f},addSession:r=>{D.sessions[r.id]=r;save()},reset:()=>{const b=blank();Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,b);S.session=null;S.view=null;S.tab='today';save();render()}};
 restoreActive();
 render();

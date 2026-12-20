@@ -31,10 +31,12 @@ const RES_KEYS=['torso','legs','sa'];
 const MODALITIES=['Treadmill','Stair climber','Run club','Bike','Other'];
 const WARMUP=[
   {n:'March or jog in place',d:'Easy pace. Raise the heart rate.'},
-  {n:'Arm circles',d:'At shoulder height. 30 s forward, 30 s backward.'},
+  {n:'Half-kneeling hip flexor stretch',d:'30 s each side. Back knee down, squeeze the glute of that leg, shift the hips forward slightly. Keep the lower back flat.'},
+  {n:'Dead bugs',d:'On the back, arms up, knees over hips. Press the lower back into the floor. Lower the opposite arm and leg slowly, then switch.'},
   {n:'Bodyweight squats',d:'Full depth, slow and controlled.'},
   {n:'Bodyweight hip hinges',d:'Hands on hips. Push the hips back with a flat back.'},
-  {n:'Pull-aparts at chest height',d:'Band at home. At the gym: light cable face pull, or arms only.'}];
+  {n:'Pull-aparts at chest height',d:'Band at home. At the gym: light cable face pull, or arms only. Squeeze the shoulder blades together at the end.'},
+  {n:'Chin tucks and arm circles',d:'30 s: stand against a wall and draw the chin straight back, hold 3 s, repeat. 30 s: arm circles at shoulder height.'}];
 
 /* ════════ exercises ════════ */
 const F={
@@ -84,6 +86,7 @@ X('g-cs-row-m','Chest-supported row machine (elbows wide)','gym','compound',['Ba
 X('g-cable-row','Seated cable row','gym','compound',['Back'],3,'cable','load',F.cable,'Feet on the platform, knees soft, torso upright.','Pull the handle to the lower ribs, return to a full stretch without rocking.',['Rocking the torso.','Shrugging.'],null,{machine:1});
 X('g-cable-fly-lh','Low-to-high cable fly','gym','isolation',['Chest'],2,'cable','load',F.cable,'Pulleys at the lowest setting, one step forward, slight elbow bend.','Sweep the hands up and together to chin height, return slowly.',['Bending the elbows into a press.','Short stretch.'],null,{machine:1});
 X('g-pec-deck','Pec deck','gym','isolation',['Chest'],2,'machine','load',F.mach,'Seat set so the handles are at chest height.','Bring the handles together, return slowly to a stretch.',['Shoulders rolling forward.','Letting the stack slam.'],null,{machine:1});
+X('g-face-pull','Cable face pull (rope)','gym','isolation',['Rear delts','Upper back'],2,'cable','load',F.cable,'Rope at the top pulley or slightly above face height. Step back until the arms are straight.','Pull the rope toward the forehead, hands apart and elbows high, ending with the hands beside the ears. Pause 1 s, return slowly.',['Pulling to the chest instead of the face.','Leaning back to move more weight.','Shrugging the shoulders up.'],null,{machine:1});
 X('g-straight-arm','Straight-arm cable pulldown','gym','isolation',['Back'],2,'cable','load',F.cable,'Bar or rope at the top pulley, step back, slight hip hinge.','Sweep the bar to the thighs with straight arms, return slowly overhead.',['Bending the elbows.','Using body swing.'],null,{machine:1});
 X('g-db-pullover','Dumbbell pullover (across the bench)','gym','isolation',['Back'],2,'dbGym','load','Bring the dumbbell back over the chest and set it on the chest, then on the floor.','Upper back across a bench, one dumbbell held with both hands over the chest.','Lower the dumbbell behind the head with slightly bent elbows to a stretch, pull it back over the chest.',['Bending the elbows too much.','Hips dropping.'],null);
 X('g-captain','Captain’s chair knee raise','gym','compound',['Abs/core'],2,'bw','bw',F.hang,'Forearms on the pads, back against the pad.','Raise the knees toward the chest and curl the pelvis up, lower slowly.',['Swinging.','Lifting only to hip height.'],null,{machine:1});
@@ -185,13 +188,13 @@ const PLAN={
   legs:{gym:{g:[['g-leg-press'],['g-db-rdl'],['g-leg-ext','g-calf-stand'],['g-leg-curl-seat','g-calf-seat'],['g-hip-thrust-m'],['g-incline-press-m@2','g-lat-pd@2'],['g-cable-lat@2']],short:[0,1]},
         home:{g:[['h-bss'],['h-bb-rdl'],['h-bb-hip-thrust'],['h-sissy'],['h-slide-curl'],['h-calf-single'],['h-calf-seated'],['h-incline-db@2','h-pullup@2'],['h-lat-raise@2']],short:[0,1]},
         travel:{g:[['t-goblet'],['t-rdl'],['t-bss','t-calf'],['t-slide-curl','t-calf-seat'],['t-hip-thrust'],['t-floor-press@2','t-row@2'],['t-lat-raise@2']],short:[0,1]}},
-  torso:{gym:{g:[['g-incline-db','g-lat-pd'],['g-chest-press','g-cs-row-m'],['g-cable-fly-lh','g-straight-arm'],['g-captain','neck-flex'],['g-cable-crunch','neck-ext']],short:[0,1]},
+  torso:{gym:{g:[['g-incline-db','g-lat-pd'],['g-chest-press','g-cs-row-m'],['g-cable-fly-lh','g-face-pull'],['g-captain','neck-flex'],['g-cable-crunch','neck-ext']],short:[0,1]},
          home:{g:[['h-db-bench'],['h-pullup'],['h-incline-db'],['h-bb-row'],['h-db-fly'],['h-pullover'],['h-rollout','neck-flex'],['h-crunch','neck-ext']],short:[0,1]},
          travel:{g:[['t-floor-press','t-row'],['t-decline-pushup','t-bent-row'],['t-floor-fly','t-pullover'],['t-leg-raise','t-neck-flex'],['t-crunch','t-neck-ext']],short:[0,1]}},
   sa:{gym:{g:[['g-db-ohp'],['g-cable-lat','g-rev-pecdeck'],['g-assist-dip','g-assist-chin'],['g-oh-cable-tri','g-incline-curl'],['g-rev-cable-curl','g-db-wrist-curl'],['g-pallof-cable','neck-lat'],['g-ab-machine','neck-ext']],short:[0,1]},
       home:{g:[['h-db-ohp'],['h-lat-raise'],['h-rear-delt'],['h-crush-press','h-chinup'],['h-skull','h-ez-curl'],['h-ez-rev-curl'],['h-wrist-curl'],['h-knee-raise','neck-lat'],['h-pallof','neck-ext']],short:[0,3]},
       travel:{g:[['t-ohp'],['t-lat-raise','t-rear-delt'],['t-close-press','t-curl'],['t-oh-ext','t-hammer'],['t-rev-curl','t-wrist-curl'],['t-side-plank','t-neck-ext']],short:[0,1]}}};
-const ALT={'g-leg-press':'g-hack-squat','g-hack-squat':'g-smith-squat','g-smith-squat':'g-db-bss','g-db-rdl':'g-back-ext','g-leg-ext':'g-db-bss','g-calf-stand':'g-calf-lp','g-calf-lp':'g-db-calf-single','g-leg-curl-seat':'g-leg-curl-lying','g-calf-seat':'g-db-calf-single','g-hip-thrust-m':'g-db-hip-thrust',
+const ALT={'g-face-pull':'g-rev-pecdeck','g-leg-press':'g-hack-squat','g-hack-squat':'g-smith-squat','g-smith-squat':'g-db-bss','g-db-rdl':'g-back-ext','g-leg-ext':'g-db-bss','g-calf-stand':'g-calf-lp','g-calf-lp':'g-db-calf-single','g-leg-curl-seat':'g-leg-curl-lying','g-calf-seat':'g-db-calf-single','g-hip-thrust-m':'g-db-hip-thrust',
   'g-incline-db':'g-incline-press-m','g-incline-press-m':'g-incline-db','g-lat-pd':'g-assist-pullup','g-assist-pullup':'g-lat-pd','g-chest-press':'g-db-bench','g-cs-row-m':'g-cable-row','g-cable-row':'g-cs-row-m','g-cable-fly-lh':'g-pec-deck','g-pec-deck':'g-cable-fly-lh','g-straight-arm':'g-db-pullover','g-captain':'g-rev-crunch-bench','g-cable-crunch':'g-ab-machine','g-ab-machine':'g-cable-crunch',
   'g-db-ohp':'g-shoulder-press-m','g-shoulder-press-m':'g-db-ohp','g-cable-lat':'g-db-lat-raise','g-rev-pecdeck':'g-db-reardelt','g-assist-dip':'g-seated-dip','g-seated-dip':'g-assist-dip','g-assist-chin':'g-underhand-pd','g-underhand-pd':'g-assist-chin','g-oh-cable-tri':'g-pushdown','g-pushdown':'g-oh-cable-tri','g-incline-curl':'g-preacher-m','g-preacher-m':'g-incline-curl','g-rev-cable-curl':'g-ez-rev-curl','g-db-wrist-curl':'g-cable-wrist','g-cable-wrist':'g-db-wrist-curl','g-pallof-cable':'g-pallof-band'};
 const SUB={'h-pullup':'h-cs-row','h-chinup':'h-hammer','h-knee-raise':'h-rev-crunch'};

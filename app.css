@@ -85,7 +85,7 @@ a{color:var(--acc);text-decoration:none}
 .seg button.on{color:var(--ink);font-weight:600;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 
 /* week progress */
-.week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 4px}
+.week{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:12px 0 4px}
 .week i{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;position:relative}
 .week i b{position:absolute;inset:0;background:var(--done);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
 .week i.on b{transform:scaleX(1)}
