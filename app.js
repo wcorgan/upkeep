@@ -36,10 +36,10 @@ const DEF_MUSIC={legs:'rock',torso:'hiphop',sa:'80s',long:'personal',moderate:'p
 
 /* ───── storage ───── */
 const LK='upkeep.v3';
-const DEF=()=>({programStart:null,targetDate:'2027-07-17',location:'gym',pullupBar:false,smith:false,weekOffs:[],machineInc:{},notes:{},unavailable:{},music:Object.assign({},DEF_MUSIC),lastBackup:null,age:26,dumbbell:{handle:3.15,plates:{'25':0,'10':4,'5':4,'2.5':4,'1.25':4}}});
+const DEF=()=>({programStart:null,targetDate:'2027-07-17',location:'gym',pullupBar:false,smith:false,weekOffs:[],machineInc:{},notes:{},unavailable:{},music:Object.assign({},DEF_MUSIC),lastBackup:null,age:26,protein:160,dumbbell:{handle:3.15,plates:{'25':0,'10':4,'5':4,'2.5':4,'1.25':4}}});
 const nextMonday=s=>dowOf(s)===1?s:addDays(mondayOf(s),7);
-function blank(){return{v:3,settings:Object.assign(DEF(),{programStart:nextMonday(logicalToday())}),sessions:{},body:{},active:null}}
-function loadLocal(){try{const r=localStorage.getItem(LK);if(r){const d=JSON.parse(r);if(d&&d.v===3){d.settings=Object.assign(DEF(),d.settings);d.settings.music=Object.assign({},DEF_MUSIC,d.settings.music);d.sessions=d.sessions||{};d.body=d.body||{};return d}}}catch(e){}return blank()}
+function blank(){return{v:3,protein:{},settings:Object.assign(DEF(),{programStart:nextMonday(logicalToday())}),sessions:{},body:{},active:null}}
+function loadLocal(){try{const r=localStorage.getItem(LK);if(r){const d=JSON.parse(r);if(d&&d.v===3){d.settings=Object.assign(DEF(),d.settings);d.settings.music=Object.assign({},DEF_MUSIC,d.settings.music);d.sessions=d.sessions||{};d.body=d.body||{};d.protein=d.protein||{};return d}}}catch(e){}return blank()}
 const D=loadLocal();
 const SET=()=>D.settings;
 let storageOk=true;
@@ -73,8 +73,9 @@ function resolveEx(id){let cur=id;const seen=new Set();
     if(blocked&&ALT[cur]){cur=ALT[cur];continue}
     return e}}
 function listFor(key,loc,size){const p=PLAN[key][loc],out=[];
-  p.g.forEach((grp,gi)=>{if(size==='short'&&!p.short.includes(gi))return;const ids=grp.map(resolveEx).map(e=>e.id);
-    ids.forEach(id=>out.push({ex:EX[id],pair:ids.length>1?ids.find(x=>x!==id):null,group:gi}))});return out}
+  p.g.forEach((grp,gi)=>{if(size==='short'&&!p.short.includes(gi))return;
+    const items=grp.map(raw=>{const[id,n]=raw.split('@'),e=resolveEx(id);return n?Object.assign({},e,{sets:Number(n),extra:true}):e});
+    items.forEach((e,i)=>out.push({ex:e,pair:items.length>1?items[1-i].id:null,group:gi}))});return out}
 function volumePlan(key,loc,size){const v={};listFor(key,loc,size||'full').forEach(({ex})=>ex.mus.forEach(m=>v[m]=(v[m]||0)+ex.sets));return v}
 
 /* ───── loads and progression ───── */
@@ -197,6 +198,10 @@ function stats(){const arr=sessionsArr(),weeks={};arr.forEach(s=>{const m=monday
   return{sessions:arr.length,res:arr.filter(s=>SESS[s.key].kind==='res').length,cardio:arr.filter(s=>SESS[s.key].kind==='cardio').length,
     gym:arr.filter(s=>s.loc==='gym'||SESS[s.key].kind==='cardio').length,weeksFull:Object.values(weeks).filter(k=>KEYS.every(x=>k.has(x))).length,
     prs:arr.reduce((n,s)=>n+(s.prs||[]).length,0),minutes:arr.reduce((n,s)=>n+sessionMinutes(s),0),sets:arr.reduce((n,s)=>n+workSets(s),0)}}
+function proteinWeek(t){let n=0;for(let i=0;i<7;i++)if(D.protein[addDays(t,-i)])n++;return n}
+function proteinCard(t){const on=!!D.protein[t],n=proteinWeek(t);
+  return`<div class="card"><div class="row" style="border:0;padding:0"><span><span style="font-weight:600">Protein: about ${SET().protein} g today</span><br><span class="tiny">Reached on ${n} of the last 7 days</span></span>
+  <button class="chk${on?' on':''}" data-protein="${t}" aria-pressed="${on}" aria-label="Protein target reached today" style="flex:none"></button></div></div>`}
 function last4(){const mon=mondayOf(logicalToday());let done=0,target=0;for(let i=1;i<=4;i++){const m=addDays(mon,-7*i);if(m<mondayOf(progStart())||weekOffActive(m))continue;target+=WEEK_TARGET;done+=Math.min(WEEK_TARGET,Object.keys(weekKeys(m)).length)}return{done,target}}
 function bodyDue(){const w=calWeek(logicalToday());if(!w)return false;const from=addDays(progStart(),Math.floor((w-1)/4)*28);return!Object.values(D.body).some(b=>b.date>=from)}
 function backupAge(){const b=SET().lastBackup;if(!b)return null;return daysBetween(b,logicalToday())}
@@ -220,10 +225,10 @@ function restoreActive(){if(!D.active)return;S.session=D.active;S.restEndsAt=D.a
   if(!autoClose()){S.tab='train';S.view='session'}}
 
 /* ───── sessions ───── */
-function liftRow(ex,nw,pair){const pl=planned(ex);
+function liftRow(ex,nw,pair){const nsets=ex.sets;ex=EX[ex.id]||ex;const pl=planned(ex);
   const warm=warmupSets(ex,pl.weight,nw).map(w=>({k:'u',wt:lb(w.wt),reps:'',t:w.t,band:'',done:false}));
-  const work=Array.from({length:ex.sets},()=>({k:'w',wt:pl.weight!=null?lb(pl.weight):'',reps:'',band:pl.band||'',done:false}));
-  return{exId:ex.id,pair:pair||null,reason:pl.reason,cal:!!pl.calibrate,sets:warm.concat(work)}}
+  const work=Array.from({length:nsets},()=>({k:'w',wt:pl.weight!=null?lb(pl.weight):'',reps:'',band:pl.band||'',done:false}));
+  return{exId:ex.id,pair:pair||null,reason:pl.reason,cal:!!pl.calibrate,nsets,sets:warm.concat(work)}}
 function build(key,size,loc){const t=logicalToday(),sd=SESS[key];
   const base={id:`${t}-${key}-${now()}`,date:t,key,kind:sd.kind,size,startedAt:now(),week:trainingWeek(t)};
   if(sd.kind==='cardio')return Object.assign(base,{entries:[],option:key==='hiit'?'A':key==='moderate'?'S':'',warmDone:true,draft:{mod:key==='long'&&dowOf(t)===4?'Run club':'',min:'',hr:''}});
@@ -334,6 +339,7 @@ function vToday(){const t=logicalToday(),rec=recommend(t),wo=weekOffStatus(),don
   ${card}
   <div class="card"><div class="count"><span class="big num">${doneN} of 6</span><span class="small">sessions this week</span></div>${weekBar(doneN,true)}
   <div class="plates">${RES_KEYS.map(plate).join('')}${['long','moderate','hiit'].map(plate).join('')}</div><p class="tiny" style="margin:10px 2px 0">Tap any session to choose it instead.</p></div>
+  ${proteinCard(t)}
   ${bodyDue()?`<div class="card"><p class="label">Monthly body check</p><p class="p small">Waist measurement and three photos. About 3 minutes.</p><button class="btn" data-body="1">Start body check</button></div>`:''}
   <div class="card tight"><div class="row"><span>Last 4 full weeks</span><span class="v num">${four.target?`${four.done} of ${four.target} sessions`:'—'}</span></div>
   <div class="row"><span>${esc(fmtYear(SET().targetDate))}</span><span class="v num">${days<0?'Date passed':plural(days,'day')}</span></div>
@@ -372,7 +378,7 @@ function vRes(){const s=S.session,sd=SESS[s.key];
   return`${head}${s.reentry?`<div class="card"><p class="p small">Re-entry: loads set to 90%. ${plural(s.reentry,'day')} since the last session.</p></div>`:''}
   ${s.lifts.map((row,ei)=>{const ex=EX[row.exId],[lo,hi]=RANGES[ex.type],note=SET().notes[ex.id],w0=(row.sets.find(x=>x.k==='w')||{}).wt,pair=row.pair?EX[row.pair]:null;let n=0;
     return`<div class="card ex" id="ex${ei}"><div class="exname">${esc(ex.name)}${row.pr?'<span class="pr">Personal record</span>':''}</div>
-    <div class="tiny" style="margin-top:2px">${ex.sets} work sets · ${lo}–${hi} reps${ex.perSide?' per side':''}${pair?` · alternate with ${esc(pair.name)}`:''}</div>
+    <div class="tiny" style="margin-top:2px">${row.nsets||ex.sets} work sets · ${lo}–${hi} reps${ex.perSide?' per side':''}${pair?` · alternate with ${esc(pair.name)}`:''}</div>
     ${ex.subLabel&&ex.loc==='home'&&!SET().pullupBar?`<div class="tiny">${esc(ex.subLabel)}</div>`:''}
     ${note?`<div class="note">${esc(note)}</div>`:''}
     <div class="rule">${ex.type==='neck'?'Stop 2–3 reps short.':'Set 1: to failure. Count perfect-form reps only.'}</div>
@@ -452,6 +458,7 @@ function vProgress(){const st=stats(),t=logicalToday(),startM=mondayOf(progStart
   <div class="card"><p class="label">This week</p><div class="count"><span class="big num">${thisN} of 6</span></div>${weekBar(thisN,true)}</div>
   <div class="card"><p class="label">Every week to ${esc(fmtMD(SET().targetDate))}</p><div class="road" role="img" aria-label="One column per week. Fill shows sessions out of 6.">${cells.join('')}</div>
   <div class="legend"><span>${esc(fmtShort(startM))}</span><span>${esc(fmtShort(SET().targetDate))}</span></div><p class="tiny" style="margin-top:8px">One column per week. The fill shows sessions out of 6. Hatched: week off. Outlined: this week.</p></div>
+  <div class="card tight"><div class="row"><span>Protein target reached, last 28 days</span><span class="v num">${(()=>{let n=0;for(let i=0;i<28;i++)if(D.protein[addDays(t,-i)])n++;return n})()} of 28</span></div></div>
   <p class="section">Totals</p><div class="card tight">${[['Sessions logged',st.sessions],['Resistance sessions',st.res],['Cardio sessions',st.cardio],['Weeks with 6 of 6',st.weeksFull],['Work sets',st.sets],['Cardio minutes',st.minutes],['Personal records',st.prs]].map(([a,b])=>`<div class="row"><span>${a}</span><span class="v num">${b}</span></div>`).join('')}</div>
   <p class="section">Personal records</p><div class="card tight">${prs.length?prs.map(s=>s.prs.map(p=>`<div class="row"><span>${esc(p.text)}</span><span class="v num">${esc(fmtShort(s.date))}</span></div>`).join('')).join(''):'<div class="row"><span class="small">Records start after the calibration week, from the second time an exercise is logged.</span></div>'}</div>
   <p class="section">Loads</p>${seg('exloc',loc,LOCS)}<div class="card">${loads.length?loads.map(x=>`<div style="margin:6px 0 14px"><div class="row" style="border:0;padding:0;min-height:0"><span style="font-size:15px">${esc(x.ex.name)}</span><span class="v num" style="font-size:15px">${lb(x.v[0])} → ${lb(x.v[x.v.length-1])} lb</span></div>${spark(x.v)}</div>`).join(''):'<p class="p small" style="margin:0">A line appears after two sessions of an exercise.</p>'}</div>
@@ -474,6 +481,7 @@ function vPlan(){const wo=weekOffStatus(),st=SET(),ba=backupAge();
   <p class="section">Setup</p><div class="card"><div class="field" style="margin-top:0"><label for="setStart">Program start (a Monday)</label><input class="inp" id="setStart" type="date" value="${esc(st.programStart)}"></div>
   <div class="field"><label for="setTarget">Target date</label><input class="inp" id="setTarget" type="date" value="${esc(st.targetDate)}"></div><button class="btn" data-save-dates="1">Save</button>
   <div class="field"><label for="setAge">Age (sets heart-rate targets)</label><input class="inp" id="setAge" type="number" inputmode="numeric" value="${esc(st.age)}"></div>
+  <div class="field"><label for="setProtein">Daily protein target (g)</label><input class="inp" id="setProtein" type="number" inputmode="numeric" value="${esc(st.protein)}"><p class="tiny">About 0.8 g per pound of body weight.</p></div>
   <div class="field"><label>Default location for resistance</label>${seg('loc',st.location,LOCS)}</div>
   <div class="field"><label>Smith machine with safeties</label>${seg('smith',st.smith?'1':'0',[['0','Off'],['1','On']])}<p class="tiny">While off, Smith machine variants never appear.</p></div>
   <div class="field"><label>Pull-up bar installed at home</label>${seg('pullup',st.pullupBar?'1':'0',[['0','No'],['1','Yes']])}<p class="tiny">While off, Home uses the chest-supported row, hammer curl and incline reverse crunch.</p></div></div>
@@ -528,12 +536,13 @@ document.addEventListener('click',e=>{const h=s=>e.target.closest(s);let el;unlo
     const id=logicalToday();D.body[id]={date:id,waist:w?String(w):'',vo2:v?String(v):'',photos};save();S.bodyDraft={};toast('Body check saved',w?`Waist: ${w} in.`:`${plural(photos,'photo')} marked.`);go(()=>{S.view=null;S.tab='progress'});return}
   if((el=h('[data-note-save]'))){const id=el.dataset.noteSave,n=((document.getElementById('noteBox')||{}).value||'').trim(),inc=Number((document.getElementById('incBox')||{}).value);
     if(n)SET().notes[id]=n;else delete SET().notes[id];if(inc>0)SET().machineInc[id]=inc;save();toast('Saved','Setup note and weight step updated.');render();return}
-  if(h('[data-save-dates]')){const a=document.getElementById('setStart').value,b=document.getElementById('setTarget').value,ag=Number((document.getElementById('setAge')||{}).value);if(ag>=14&&ag<=90)SET().age=ag;if(a)SET().programStart=mondayOf(a);if(b)SET().targetDate=b;save();toast('Saved',`Program start: ${fmtLong(SET().programStart)}.`);render();return}
+  if(h('[data-save-dates]')){const a=document.getElementById('setStart').value,b=document.getElementById('setTarget').value,ag=Number((document.getElementById('setAge')||{}).value);if(ag>=14&&ag<=90)SET().age=ag;const pr=Number((document.getElementById('setProtein')||{}).value);if(pr>=40&&pr<=400)SET().protein=pr;if(a)SET().programStart=mondayOf(a);if(b)SET().targetDate=b;save();toast('Saved',`Program start: ${fmtLong(SET().programStart)}.`);render();return}
   if((el=h('[data-smith]'))){SET().smith=el.dataset.smith==='1';save();render();return}
   if((el=h('[data-pullup]'))){SET().pullupBar=el.dataset.pullup==='1';save();render();return}
   if((el=h('[data-mach]'))){const[id,v]=el.dataset.mach.split('|');if(v==='1')SET().unavailable[id]=true;else delete SET().unavailable[id];save();render();return}
   if(h('[data-weekoff]')){const m=addDays(mondayOf(logicalToday()),7);if(!SET().weekOffs.includes(m))SET().weekOffs.push(m);save();render();return}
   if(h('[data-save-db]')){const d=SET().dumbbell;const hv=Number(document.getElementById('dbHandle').value);if(hv>=0)d.handle=hv;['25','10','5','2.5','1.25'].forEach(z=>{const v=Number(document.getElementById('dbp-'+z.replace('.','_')).value);d.plates[z]=v>=0?Math.floor(v):0});save();toast('Saved','Dumbbell handle and plates updated.');render();return}
+  if((el=h('[data-protein]'))){const d=el.dataset.protein;if(D.protein[d])delete D.protein[d];else D.protein[d]=true;save();S.popId=null;render();return}
   if(h('[data-export]')){exportAll();return}
   if(h('[data-import]')){document.getElementById('importFile').click();return}
 });
@@ -548,7 +557,7 @@ document.addEventListener('change',e=>{const f=e.target.closest('.inp[data-f]');
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body)window.scrollTo(0,0)},60));
 
 /* ───── backup ───── */
-async function exportAll(){const name=`upkeep-backup-${logicalToday()}.json`,data=JSON.stringify({format:'upkeep3',exported:new Date().toISOString(),settings:D.settings,sessions:D.sessions,body:D.body},null,1);
+async function exportAll(){const name=`upkeep-backup-${logicalToday()}.json`,data=JSON.stringify({format:'upkeep3',exported:new Date().toISOString(),settings:D.settings,sessions:D.sessions,body:D.body,protein:D.protein},null,1);
   const mark=()=>{SET().lastBackup=logicalToday();save();render()};
   try{const file=new File([data],name,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Upkeep backup'});mark();toast('Backup exported','Saved with the share sheet.');return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -556,7 +565,7 @@ async function exportAll(){const name=`upkeep-backup-${logicalToday()}.json`,dat
 const OLD_DAY={2:'legs',4:'torso',7:'sa'},OLD_CARDIO={long:'long',moderate:'moderate',hiit:'hiit',brief:'hiit'};
 function importFile(file){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);let n=0;
   const addRec=s=>{if(s&&s.id&&SESS[s.key]&&!D.sessions[s.id]){D.sessions[s.id]=s;n++}};
-  if(p.format==='upkeep3'||p.format==='upkeep2'){Object.values(p.sessions||{}).forEach(addRec);Object.values(p.body||{}).forEach(b=>{if(b&&b.date&&!D.body[b.date])D.body[b.date]=b});
+  if(p.format==='upkeep3'||p.format==='upkeep2'){Object.values(p.sessions||{}).forEach(addRec);Object.values(p.body||{}).forEach(b=>{if(b&&b.date&&!D.body[b.date])D.body[b.date]=b});Object.keys(p.protein||{}).forEach(k=>{D.protein[k]=true});
     if(p.settings){const keep=SET().lastBackup;D.settings=Object.assign(DEF(),p.settings);D.settings.music=Object.assign({},DEF_MUSIC,p.settings.music);D.settings.lastBackup=keep}}
   else{const d=p&&p.data?p.data:p,arr=d['upkeep.sessions']||[];(Array.isArray(arr)?arr:[]).forEach((s,i)=>{const key=s.kind==='cardio'?OLD_CARDIO[s.cardioId]:OLD_DAY[s.day];if(!key||!s.date)return;
       addRec({id:`${s.date}-${key}-import${i}`,date:s.date,key,kind:SESS[key].kind,size:s.size==='short'?'short':'full',startedAt:0,loc:s.location||'gym',
@@ -568,7 +577,7 @@ function importFile(file){const r=new FileReader();r.onload=()=>{try{const p=JSO
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ───── test surface, boot ───── */
-window.UPK={D,S,EX,adjSet,packList,autoClose,hrMax,listFor,recommend,decide,planned,estimate,stats,weekKeys,trainingWeek,weekOffStatus,reentryGap,bodyDue,render,start,finish,
+window.UPK={D,S,EX,proteinWeek,adjSet,packList,autoClose,hrMax,listFor,recommend,decide,planned,estimate,stats,weekKeys,trainingWeek,weekOffStatus,reentryGap,bodyDue,render,start,finish,
   setClock:f=>{CLOCK=f},addSession:r=>{D.sessions[r.id]=r;save()},reset:()=>{const b=blank();Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,b);S.session=null;S.view=null;S.tab='today';save();render()}};
 restoreActive();
 render();

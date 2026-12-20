@@ -182,9 +182,9 @@ X('t-neck-ext','Plate neck extension (bed edge)','travel','neck',['Neck'],2,'pla
 X('t-side-plank','Side plank','travel','isolation',['Abs/core'],2,'bw','bw',FT.bw,'Forearm under the shoulder, feet stacked, body straight.','Hold, then switch sides. Log seconds per side as reps.',['Hips sagging.','Rolling forward.'],null,{perSide:1});
 
 const PLAN={
-  legs:{gym:{g:[['g-leg-press'],['g-db-rdl'],['g-leg-ext','g-calf-stand'],['g-leg-curl-seat','g-calf-seat'],['g-hip-thrust-m']],short:[0,1]},
-        home:{g:[['h-bss'],['h-bb-rdl'],['h-bb-hip-thrust'],['h-sissy'],['h-slide-curl'],['h-calf-single'],['h-calf-seated']],short:[0,1]},
-        travel:{g:[['t-goblet'],['t-rdl'],['t-bss','t-calf'],['t-slide-curl','t-calf-seat'],['t-hip-thrust']],short:[0,1]}},
+  legs:{gym:{g:[['g-leg-press'],['g-db-rdl'],['g-leg-ext','g-calf-stand'],['g-leg-curl-seat','g-calf-seat'],['g-hip-thrust-m'],['g-incline-press-m@2','g-lat-pd@2'],['g-cable-lat@2']],short:[0,1]},
+        home:{g:[['h-bss'],['h-bb-rdl'],['h-bb-hip-thrust'],['h-sissy'],['h-slide-curl'],['h-calf-single'],['h-calf-seated'],['h-incline-db@2','h-pullup@2'],['h-lat-raise@2']],short:[0,1]},
+        travel:{g:[['t-goblet'],['t-rdl'],['t-bss','t-calf'],['t-slide-curl','t-calf-seat'],['t-hip-thrust'],['t-floor-press@2','t-row@2'],['t-lat-raise@2']],short:[0,1]}},
   torso:{gym:{g:[['g-incline-db','g-lat-pd'],['g-chest-press','g-cs-row-m'],['g-cable-fly-lh','g-straight-arm'],['g-captain','neck-flex'],['g-cable-crunch','neck-ext']],short:[0,1]},
          home:{g:[['h-db-bench'],['h-pullup'],['h-incline-db'],['h-bb-row'],['h-db-fly'],['h-pullover'],['h-rollout','neck-flex'],['h-crunch','neck-ext']],short:[0,1]},
          travel:{g:[['t-floor-press','t-row'],['t-decline-pushup','t-bent-row'],['t-floor-fly','t-pullover'],['t-leg-raise','t-neck-flex'],['t-crunch','t-neck-ext']],short:[0,1]}},
