@@ -10,15 +10,21 @@ const SESS={
   long:{key:'long',kind:'cardio',name:'Long cardio',focus:'Zone 2, 45–75 min',min:45,max:75,short:45,
     zone:'Apple Watch Zone 2 for the full duration.',check:'Check: you can speak in full sentences, with effort.',
     primary:'Treadmill incline walk. Start at 3.0–3.5 mph and 8–12% incline; adjust the incline to stay in Zone 2.',
-    backup:'Stair climber at a slow, steady pace.',runClub:'Run club counts. Log it as one entry, then add a treadmill entry to reach 45 minutes total.'},
-  moderate:{key:'moderate',kind:'cardio',name:'Moderate cardio',focus:'Zone 3–4, 25–30 min',min:25,max:30,short:25,
+    backup:'Stair climber at a slow, steady pace.',away:'Outdoor walk on hills or an easy run. Zone 2 for the full duration.',runClub:'Run club counts. Log it as one entry, then add a treadmill entry to reach 45 minutes total.'},
+  moderate:{key:'moderate',kind:'cardio',name:'Moderate cardio',focus:'Zone 3–4, 25–30 min, or a second 4×4',min:25,max:30,short:25,
     zone:'Apple Watch Zone 3–4.',check:'Check: you can speak only in short phrases.',
-    primary:'Stair climber.',backup:'Treadmill incline jog or fast incline walk.'},
-  hiit:{key:'hiit',kind:'cardio',name:'HIIT',focus:'Intervals, 6–17 min',min:6,max:17,short:6,
-    zone:'Maximum effort in work intervals.',check:'',primary:'Stair climber, bike or treadmill.',backup:'Any machine you can sprint on with perfect form.',
-    options:[{id:'A',n:'A. 20/10',d:'8–12 rounds: 20 s maximum effort, 10 s easy.',work:20,easy:10,minR:8,maxR:12},
-             {id:'B',n:'B. 60/60',d:'6–8 rounds: 60 s hard (Zone 5), 60 s easy.',work:60,easy:60,minR:6,maxR:8},
-             {id:'C',n:'C. HIIT video',d:'6–17 minutes. Log minutes only. Skip any move that jumps or reaches overhead at home.',minutesOnly:true}]}
+    primary:'Stair climber.',backup:'Treadmill incline jog or fast incline walk.',
+    away:'Outdoor brisk walk on hills, jog, or a stationary bike if one is available.',
+    options:[{id:'S',n:'Steady, Zone 3–4',d:'25–30 minutes at a steady pace. Log minutes.',minutesOnly:true},
+             {id:'V',n:'Second 4×4 (VO2 max)',d:'Same protocol as the Intervals day: 4 × 4 min hard, 3 min easy between. Use this when the Intervals day went well and legs are recovered.',work:240,easy:180,minR:3,maxR:4,hr:true}]},
+  hiit:{key:'hiit',kind:'cardio',name:'Intervals',focus:'VO2 max · 4×4 recommended',min:16,max:40,short:16,
+    zone:'Work intervals at 90–95% of maximum heart rate. Warm up 10 minutes at an easy pace first.',check:'Check: during the last minute of each 4-minute interval, speaking more than a word or two is not possible.',
+    primary:'Treadmill at an incline (run or fast uphill walk), stair climber, or bike.',backup:'Any machine that lets heart rate reach the target band for 4 minutes.',
+    away:'Uphill walk or run outdoors, or stairs. Keep the same 4 min hard, 3 min easy structure.',
+    options:[{id:'A',n:'A. 4×4 (recommended for VO2 max)',d:'4 rounds: 4 min at 90–95% of maximum heart rate, 3 min easy at about 70%. Short: 3 rounds.',work:240,easy:180,minR:3,maxR:4,hr:true},
+             {id:'B',n:'B. 20/10',d:'8–12 rounds: 20 s maximum effort, 10 s easy.',work:20,easy:10,minR:8,maxR:12},
+             {id:'C',n:'C. 60/60',d:'6–8 rounds: 60 s hard (Zone 5), 60 s easy.',work:60,easy:60,minR:6,maxR:8},
+             {id:'D',n:'D. HIIT video',d:'6–17 minutes. Log minutes only. Skip any move that jumps or reaches overhead indoors.',minutesOnly:true}]}
 };
 const KEYS=['torso','legs','sa','long','moderate','hiit'];
 const RES_KEYS=['torso','legs','sa'];
@@ -143,13 +149,48 @@ X('h-rev-crunch','Incline bench reverse crunch','home','compound',['Abs/core'],2
 X('h-pallof','Band Pallof press','home','isolation',['Abs/core'],2,'band','band',F.bw,'Band anchored to the rack at chest height, side-on.','Press straight out, hold, return. Reps are per side.',['Twisting.','Too little tension.'],V('https://www.youtube.com/shorts/1ydZCxKgW3M','Gregory Goyo'),{perSide:1});
 EX['h-cs-row'].subLabel='Substitute until pull-up bar is installed';
 
+
+/* travel · adjustable dumbbells, floor, a sturdy chair, a bed or couch edge */
+const FT={press:'Lower the elbows to the floor and set the dumbbells down beside you. Nothing is held over the face.',
+  hold:'Set the dumbbells down at your sides.',floor:'Lower the dumbbells to the floor in front of you.',bw:'Stop and rest. Nothing is held over the body.'};
+X('t-goblet','Goblet squat','travel','compound',['Quads','Glutes'],3,'dbAdj','load',FT.floor,'Hold one dumbbell vertically at the chest, feet shoulder-width.','Squat to full depth with the torso upright, stand.',['Heels lifting.','Knees caving inward.'],null,{single:1});
+X('t-rdl','Dumbbell Romanian deadlift','travel','compound',['Hamstrings','Glutes'],3,'dbAdj','load',FT.floor,'Dumbbells in front of the thighs, feet hip-width, soft knees.','Push the hips back with a flat back to a hamstring stretch, drive the hips forward.',['Rounding the back.','Squatting the weight down.'],null);
+X('t-bss','Bulgarian split squat (rear foot on a chair)','travel','compound',['Quads','Glutes'],2,'dbAdj','load',FT.hold,'Rear foot on a sturdy chair, dumbbells at the sides.','Lower the back knee toward the floor, drive through the front foot. Reps are per leg.',['Front heel lifting.','Chair sliding: put it against a wall.'],null,{perSide:1});
+X('t-hip-thrust','Dumbbell hip thrust (upper back on a couch)','travel','isolation',['Glutes'],3,'dbAdj','load',FT.bw,'Upper back on the couch edge, one dumbbell across the hips, feet flat.','Drive the hips up, squeeze, lower under control.',['Overarching the lower back.','Couch sliding.'],null,{single:1});
+X('t-slide-curl','Sliding leg curl (heels on towels)','travel','isolation',['Hamstrings'],3,'bw','bw',FT.bw,'Lie face-up, heels on towels on a smooth floor, hips raised.','Pull the heels toward the hips with the hips up, slide out slowly.',['Hips dropping.','Fast eccentric.'],null);
+X('t-calf','Single-leg calf raise on a stair','travel','isolation',['Calves'],3,'dbAdj','load',FT.hold,'Ball of one foot on a stair edge, dumbbell in the same hand, other hand on the rail.','Full stretch, full rise. Reps are per leg.',['Bouncing.','Pulling on the rail.'],null,{perSide:1,single:1});
+X('t-calf-seat','Seated calf raise (dumbbell on the knee)','travel','isolation',['Calves'],2,'dbAdj','load','Lift the dumbbell off the knee and set it down.','Sit on a chair, balls of the feet on a book, dumbbell on one knee.','Lower the heel fully, rise fully. Reps are per leg.',['Bouncing.','Half reps.'],null,{perSide:1,single:1});
+X('t-floor-press','Dumbbell floor press','travel','compound',['Chest'],3,'dbAdj','load',FT.press,'Lie on the floor, knees bent, dumbbells at the chest.','Lower until the upper arms touch the floor, pause, press up.',['Bouncing the elbows off the floor.','Wrists bent back.'],null);
+X('t-row','One-arm dumbbell row (hand on a chair)','travel','compound',['Back'],3,'dbAdj','load',FT.hold,'One hand and knee on a chair, flat back, dumbbell hanging.','Row the elbow back past the torso, lower to a full stretch. Reps are per side.',['Rotating the torso.','Shrugging.'],null,{perSide:1,single:1});
+X('t-decline-pushup','Feet-elevated push-up (upper chest)','travel','compound',['Chest'],3,'bw','bw',FT.bw,'Feet on the couch or a chair, hands slightly wider than the shoulders.','Lower the chest to the floor, press up with a straight body.',['Hips sagging.','Partial range.'],null);
+X('t-bent-row','Bent-over two-dumbbell row','travel','compound',['Back'],3,'dbAdj','load',FT.floor,'Hinge to about 45° with a flat back, dumbbells hanging.','Row the dumbbells to the lower ribs, elbows wide for mid-back.',['Standing up during the row.','Rounding the back.'],null);
+X('t-floor-fly','Dumbbell floor fly','travel','isolation',['Chest'],2,'dbAdj','load',FT.press,'Lie on the floor, dumbbells over the chest, slight elbow bend.','Open the arms until the upper arms touch the floor, bring them back together.',['Turning it into a press.','Dropping onto the elbows.'],null);
+X('t-pullover','Dumbbell pullover (on the floor)','travel','isolation',['Back'],2,'dbAdj','load','Bring the dumbbell back over the chest and set it on the chest, then on the floor.','Lie on the floor, one dumbbell held with both hands over the chest.','Lower behind the head to a stretch, pull back over the chest.',['Bending the elbows too much.','Arching the lower back.'],null,{single:1});
+X('t-leg-raise','Lying leg raise','travel','compound',['Abs/core'],2,'bw','bw',FT.bw,'Lie face-up, hands under the hips.','Raise straight legs to vertical and lift the hips slightly, lower slowly without touching the floor.',['Lower back arching.','Swinging.'],null);
+X('t-crunch','Weighted crunch (dumbbell on the chest)','travel','isolation',['Abs/core'],2,'dbAdj','load','Set the dumbbell on the floor beside you.','Lie face-up, knees bent, dumbbell held on the chest.','Curl the ribs toward the hips, lower slowly.',['Pulling on the neck.','Sitting all the way up.'],null,{single:1});
+X('t-ohp','Seated dumbbell shoulder press (chair)','travel','compound',['Shoulders'],3,'dbAdj','load','Lower the dumbbells to the shoulders, then to the thighs.','Sit upright on a chair with a back, dumbbells at shoulder height.','Press up, lower to ear level.',['Arching off the chair back.','Short range.'],null);
+X('t-lat-raise','Dumbbell lateral raise','travel','isolation',['Shoulders'],3,'dbAdj','load','Lower the dumbbells to your sides. Arms go to shoulder height only.','Dumbbells at the sides, slight elbow bend.','Raise to shoulder height, lower slowly.',['Swinging.','Shrugging.'],null);
+X('t-rear-delt','Bent-over rear delt fly','travel','isolation',['Shoulders'],2,'dbAdj','load',FT.hold,'Sit on the chair edge, chest toward the knees, dumbbells hanging.','Raise the arms out to the sides, lower slowly.',['Shrugging.','Momentum.'],null);
+X('t-close-press','Close-grip dumbbell floor press','travel','compound',['Triceps'],3,'dbAdj','load',FT.press,'Lie on the floor, dumbbells pressed together over the chest.','Lower until the upper arms touch the floor, press up.',['Dumbbells separating.','Elbows flaring.'],null);
+X('t-curl','Dumbbell curl','travel','isolation',['Biceps'],3,'dbAdj','load',FT.hold,'Dumbbells at the sides, palms forward.','Curl without moving the upper arm, lower slowly.',['Swinging.','Elbows drifting forward.'],null);
+X('t-oh-ext','Overhead dumbbell triceps extension (seated)','travel','isolation',['Triceps'],2,'dbAdj','load','Bring the dumbbell back over the head to the chest, then to the thighs.','Sit upright, one dumbbell held with both hands overhead.','Lower behind the head to a deep stretch, extend.',['Elbows flaring wide.','Arching the back.'],null,{single:1});
+X('t-hammer','Hammer curl','travel','isolation',['Biceps'],2,'dbAdj','load',FT.hold,'Dumbbells at the sides, palms facing in.','Curl without moving the upper arm, lower slowly.',['Swinging.','Short range.'],null);
+X('t-rev-curl','Reverse-grip dumbbell curl','travel','isolation',['Forearms'],2,'dbAdj','load',FT.hold,'Dumbbells at the sides, palms facing back.','Curl with straight wrists, lower slowly.',['Wrists bending.','Swinging.'],null);
+X('t-wrist-curl','Dumbbell wrist curl (forearms on the thighs)','travel','isolation',['Forearms'],2,'dbAdj','load','Set the dumbbells down on the floor.','Sit, forearms on the thighs, palms up, wrists past the knees.','Lower by bending the wrists, curl up.',['Forearms lifting.','Short range.'],null);
+X('t-neck-flex','Plate neck flexion (bed edge)','travel','neck',['Neck'],2,'plate','neck',F.neck,'Lie face-up on a bed, head off the edge. A dumbbell plate on a folded towel on the forehead, held with both hands.','Lower the head back slowly, then bring the chin toward the chest.',['Bouncing.','Letting the plate slide.'],V('https://www.youtube.com/watch?v=o78kjeBJUBQ','Live Lean TV Daily Exercises'));
+X('t-neck-ext','Plate neck extension (bed edge)','travel','neck',['Neck'],2,'plate','neck',F.neck,'Lie face-down on a bed, head off the edge. Plate on a folded towel on the back of the head.','Lower the chin toward the chest, then raise the head back to level.',['Bouncing.','Going past neutral.'],V('https://www.youtube.com/watch?v=hYqVUHC-GhE','Live Lean TV Daily Exercises'));
+X('t-side-plank','Side plank','travel','isolation',['Abs/core'],2,'bw','bw',FT.bw,'Forearm under the shoulder, feet stacked, body straight.','Hold, then switch sides. Log seconds per side as reps.',['Hips sagging.','Rolling forward.'],null,{perSide:1});
+
 const PLAN={
   legs:{gym:{g:[['g-leg-press'],['g-db-rdl'],['g-leg-ext','g-calf-stand'],['g-leg-curl-seat','g-calf-seat'],['g-hip-thrust-m']],short:[0,1]},
-        home:{g:[['h-bss'],['h-bb-rdl'],['h-bb-hip-thrust'],['h-sissy'],['h-slide-curl'],['h-calf-single'],['h-calf-seated']],short:[0,1]}},
+        home:{g:[['h-bss'],['h-bb-rdl'],['h-bb-hip-thrust'],['h-sissy'],['h-slide-curl'],['h-calf-single'],['h-calf-seated']],short:[0,1]},
+        travel:{g:[['t-goblet'],['t-rdl'],['t-bss','t-calf'],['t-slide-curl','t-calf-seat'],['t-hip-thrust']],short:[0,1]}},
   torso:{gym:{g:[['g-incline-db','g-lat-pd'],['g-chest-press','g-cs-row-m'],['g-cable-fly-lh','g-straight-arm'],['g-captain','neck-flex'],['g-cable-crunch','neck-ext']],short:[0,1]},
-         home:{g:[['h-db-bench'],['h-pullup'],['h-incline-db'],['h-bb-row'],['h-db-fly'],['h-pullover'],['h-rollout','neck-flex'],['h-crunch','neck-ext']],short:[0,1]}},
+         home:{g:[['h-db-bench'],['h-pullup'],['h-incline-db'],['h-bb-row'],['h-db-fly'],['h-pullover'],['h-rollout','neck-flex'],['h-crunch','neck-ext']],short:[0,1]},
+         travel:{g:[['t-floor-press','t-row'],['t-decline-pushup','t-bent-row'],['t-floor-fly','t-pullover'],['t-leg-raise','t-neck-flex'],['t-crunch','t-neck-ext']],short:[0,1]}},
   sa:{gym:{g:[['g-db-ohp'],['g-cable-lat','g-rev-pecdeck'],['g-assist-dip','g-assist-chin'],['g-oh-cable-tri','g-incline-curl'],['g-rev-cable-curl','g-db-wrist-curl'],['g-pallof-cable','neck-lat'],['g-ab-machine','neck-ext']],short:[0,1]},
-      home:{g:[['h-db-ohp'],['h-lat-raise'],['h-rear-delt'],['h-crush-press','h-chinup'],['h-skull','h-ez-curl'],['h-ez-rev-curl'],['h-wrist-curl'],['h-knee-raise','neck-lat'],['h-pallof','neck-ext']],short:[0,3]}}};
+      home:{g:[['h-db-ohp'],['h-lat-raise'],['h-rear-delt'],['h-crush-press','h-chinup'],['h-skull','h-ez-curl'],['h-ez-rev-curl'],['h-wrist-curl'],['h-knee-raise','neck-lat'],['h-pallof','neck-ext']],short:[0,3]},
+      travel:{g:[['t-ohp'],['t-lat-raise','t-rear-delt'],['t-close-press','t-curl'],['t-oh-ext','t-hammer'],['t-rev-curl','t-wrist-curl'],['t-side-plank','t-neck-ext']],short:[0,1]}}};
 const ALT={'g-leg-press':'g-hack-squat','g-hack-squat':'g-smith-squat','g-smith-squat':'g-db-bss','g-db-rdl':'g-back-ext','g-leg-ext':'g-db-bss','g-calf-stand':'g-calf-lp','g-calf-lp':'g-db-calf-single','g-leg-curl-seat':'g-leg-curl-lying','g-calf-seat':'g-db-calf-single','g-hip-thrust-m':'g-db-hip-thrust',
   'g-incline-db':'g-incline-press-m','g-incline-press-m':'g-incline-db','g-lat-pd':'g-assist-pullup','g-assist-pullup':'g-lat-pd','g-chest-press':'g-db-bench','g-cs-row-m':'g-cable-row','g-cable-row':'g-cs-row-m','g-cable-fly-lh':'g-pec-deck','g-pec-deck':'g-cable-fly-lh','g-straight-arm':'g-db-pullover','g-captain':'g-rev-crunch-bench','g-cable-crunch':'g-ab-machine','g-ab-machine':'g-cable-crunch',
   'g-db-ohp':'g-shoulder-press-m','g-shoulder-press-m':'g-db-ohp','g-cable-lat':'g-db-lat-raise','g-rev-pecdeck':'g-db-reardelt','g-assist-dip':'g-seated-dip','g-seated-dip':'g-assist-dip','g-assist-chin':'g-underhand-pd','g-underhand-pd':'g-assist-chin','g-oh-cable-tri':'g-pushdown','g-pushdown':'g-oh-cable-tri','g-incline-curl':'g-preacher-m','g-preacher-m':'g-incline-curl','g-rev-cable-curl':'g-ez-rev-curl','g-db-wrist-curl':'g-cable-wrist','g-cable-wrist':'g-db-wrist-curl','g-pallof-cable':'g-pallof-band'};
